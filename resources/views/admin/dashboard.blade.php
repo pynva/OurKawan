@@ -71,7 +71,15 @@
         <section class="dashboard-card">
             <div class="dashboard-card-heading"><div><span class="eyebrow">PERLU VERIFIKASI</span><h2>Laporan masuk</h2></div></div>
             @forelse ($recentReports as $report)
-                <a class="queue-row" href="{{ route('admin.reports.show', $report) }}"><span class="queue-age">{{ $report->created_at->diffForHumans(null, true) }}</span><span class="queue-copy"><strong>{{ $report->title }}</strong><small>{{ $report->user->name }} · {{ $report->report_number }}</small></span><span class="row-arrow">→</span></a>
+                <a class="queue-row" href="{{ route('admin.reports.show', $report) }}">
+                    <span class="queue-age">{{ $report->created_at->diffForHumans(null, true) }}</span>
+                    <span class="queue-copy">
+                        <strong>{{ $report->title }}</strong>
+                        <small>{{ $report->user->name }} · {{ $report->report_number }}</small>
+                    </span>
+                    {{-- DITAMBAH: tampilkan badge status laporan langsung di daftar --}}
+                    <span class="status-badge status-{{ $report->status }}">{{ \App\Models\Report::STATUSES[$report->status] }}</span>
+                </a>
             @empty
                 <p class="empty-inline">Tidak ada laporan yang menunggu verifikasi.</p>
             @endforelse

@@ -82,15 +82,20 @@ class AdminReportController extends Controller
                 'rejected_reason',
             ]);
 
+            $urgency = $validated['urgency'] ?? null;
+            $rejectedReason = $validated['status'] === 'rejected'
+                ? ($validated['rejected_reason'] ?? null)
+                : null;
+
             $report->category_id = $validated['category_id'];
             $report->status = $validated['status'];
-            $report->urgency = $validated['urgency'] ?? null;
-            $report->urgency_reason = $validated['urgency_reason'] ?? null;
+            $report->urgency = $urgency;
+            $report->urgency_reason = $urgency ? ($validated['urgency_reason'] ?? null) : null; 
             $report->assigned_agency = $validated['assigned_agency'] ?? null;
             $report->verified_at = $request->boolean('verified')
                 ? ($report->verified_at ?? now())
                 : null;
-            $report->rejected_reason = $validated['rejected_reason'] ?? null;
+            $report->rejected_reason = $rejectedReason; 
             $report->save();
 
             $evidencePath = $request->file('evidence')?->store('report-evidence', 'public');

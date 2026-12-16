@@ -36,7 +36,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('reports.index'));
+        $defaultRoute = $request->user()?->isAdmin()
+        ? route('admin.dashboard')
+        : route('reports.index');
+        return redirect()->intended($defaultRoute);
     }
 
     public function register(Request $request): RedirectResponse
@@ -44,6 +47,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', 'string', 'in:citizen,admin'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
@@ -51,7 +55,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role' => 'citizen',
+            'role' => $validated['role'],
         ]);
 
         Auth::login($user);

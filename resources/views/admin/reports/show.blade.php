@@ -39,15 +39,76 @@
             @csrf
             @method('PUT')
             <span class="eyebrow">TINDAKAN ADMIN</span><h2>Verifikasi & tindak lanjut</h2>
-            <div class="form-field"><label for="category_id">Kategori terverifikasi</label><select id="category_id" name="category_id" required>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $report->category_id) == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <label class="checkbox-label verify-check"><input type="checkbox" name="verified" value="1" @checked(old('verified', (bool) $report->verified_at))> Saya telah memverifikasi laporan ini</label>
-            <div class="form-field"><label for="urgency">Urgensi (penilaian admin)</label><select id="urgency" name="urgency"><option value="">Belum ditentukan</option>@foreach (\App\Models\Report::URGENCIES as $value => $label)<option value="{{ $value }}" @selected(old('urgency', $report->urgency) === $value)>{{ $label }}</option>@endforeach</select></div>
-            <div class="form-field"><label for="urgency_reason">Alasan urgensi</label><textarea id="urgency_reason" name="urgency_reason" rows="3" placeholder="Jelaskan dampak atau potensi bahaya">{{ old('urgency_reason', $report->urgency_reason) }}</textarea>@error('urgency_reason')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <div class="form-field"><label for="assigned_agency">Instansi penanggung jawab</label><input id="assigned_agency" name="assigned_agency" value="{{ old('assigned_agency', $report->assigned_agency) }}" maxlength="160" placeholder="Contoh: Dinas Pekerjaan Umum">@error('assigned_agency')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <div class="form-field"><label for="status">Status laporan</label><select id="status" name="status" required>@foreach (\App\Models\Report::STATUSES as $value => $label)<option value="{{ $value }}" @selected(old('status', $report->status) === $value)>{{ $label }}</option>@endforeach</select>@error('status')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <div class="form-field"><label for="notes">Keterangan tindak lanjut</label><textarea id="notes" name="notes" rows="4" placeholder="Informasi yang akan terlihat oleh publik">{{ old('notes') }}</textarea>@error('notes')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <div class="form-field"><label for="rejected_reason">Alasan penolakan</label><textarea id="rejected_reason" name="rejected_reason" rows="3" placeholder="Wajib diisi jika laporan ditolak">{{ old('rejected_reason', $report->rejected_reason) }}</textarea>@error('rejected_reason')<span class="field-error">{{ $message }}</span>@enderror</div>
-            <div class="form-field"><label for="evidence">Dokumentasi tindak lanjut (opsional)</label><input id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp"><span class="field-hint">JPG, PNG, WEBP · Maks. 5 MB</span>@error('evidence')<span class="field-error">{{ $message }}</span>@enderror</div>
+
+            {{-- DIUBAH: field status dipindahkan ke atas agar alur ubah proses lebih jelas --}}
+            <div class="form-field">
+                <label for="status">Status proses laporan</label>
+                <select id="status" name="status" required>
+                    @foreach (\App\Models\Report::STATUSES as $value => $label)
+                        <option value="{{ $value }}" @selected(old('status', $report->status) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('status')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <label class="checkbox-label verify-check">
+                <input type="checkbox" name="verified" value="1" @checked(old('verified', (bool) $report->verified_at))>
+                Saya telah memverifikasi laporan ini
+            </label>
+            {{-- DITAMBAH: tampilkan error validasi jika lupa verifikasi saat mengubah status --}}
+            @error('verified')<span class="field-error">{{ $message }}</span>@enderror
+
+            <div class="form-field">
+                <label for="category_id">Kategori terverifikasi</label>
+                <select id="category_id" name="category_id" required>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $report->category_id) == $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                @error('category_id')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="form-field">
+                <label for="assigned_agency">Instansi penanggung jawab</label>
+                <input id="assigned_agency" name="assigned_agency" value="{{ old('assigned_agency', $report->assigned_agency) }}" maxlength="160" placeholder="Wajib diisi saat proses / selesai"> {{-- DIUBAH: placeholder --}}
+                @error('assigned_agency')<span class="field-error">{{ $message }}</span>@enderror {{-- DITAMBAH --}}
+            </div>
+
+            <div class="form-field">
+                <label for="urgency">Urgensi (penilaian admin)</label>
+                <select id="urgency" name="urgency">
+                    <option value="">Belum ditentukan</option>
+                    @foreach (\App\Models\Report::URGENCIES as $value => $label)
+                        <option value="{{ $value }}" @selected(old('urgency', $report->urgency) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="urgency_reason">Alasan urgensi</label>
+                <textarea id="urgency_reason" name="urgency_reason" rows="3" placeholder="Jelaskan dampak atau potensi bahaya">{{ old('urgency_reason', $report->urgency_reason) }}</textarea>
+                @error('urgency_reason')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="form-field">
+                <label for="notes">Keterangan tindak lanjut</label>
+                <textarea id="notes" name="notes" rows="4" placeholder="Informasi progres yang akan terlihat oleh publik">{{ old('notes') }}</textarea>
+                @error('notes')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="form-field">
+                <label for="rejected_reason">Alasan penolakan</label>
+                <textarea id="rejected_reason" name="rejected_reason" rows="3" placeholder="Wajib diisi jika status ditolak">{{ old('rejected_reason', $report->rejected_reason) }}</textarea>
+                @error('rejected_reason')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
+            <div class="form-field">
+                <label for="evidence">Dokumentasi tindak lanjut (opsional)</label>
+                <input id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp">
+                <span class="field-hint">JPG, PNG, WEBP · Maks. 5 MB</span>
+                @error('evidence')<span class="field-error">{{ $message }}</span>@enderror
+            </div>
+
             <button class="button button-primary button-wide" type="submit">Simpan pembaruan <span aria-hidden="true">→</span></button>
             <p class="admin-form-note">Setiap perubahan dicatat dalam audit trail. Status Selesai memerlukan keterangan atau foto bukti.</p>
         </form>
