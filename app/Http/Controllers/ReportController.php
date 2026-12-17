@@ -75,7 +75,8 @@ class ReportController extends Controller
         ]);
 
         $photoPath = $request->file('photo')?->store('reports', 'public');
-        $aiFallback = $analyzer->unavailableResult();
+        $category = Category::query()->find($validated['category_id']);
+        $aiResult = $analyzer->analyze($validated, $category);
 
         $report = Report::query()->create([
             'user_id' => $request->user()->id,
@@ -87,8 +88,14 @@ class ReportController extends Controller
             'longitude' => $validated['longitude'] ?? null,
             'photo_path' => $photoPath,
             'status' => 'pending',
-            'ai_analysis_status' => $aiFallback['status'],
-            'ai_analysis_message' => $aiFallback['message'],
+
+            'ai_analysis_status' => $aiResult['ai_analysis_status'],
+            'ai_analysis_message' => $aiResult['ai_analysis_message'],
+            'ai_classification' => $aiResult['ai_classification'],
+            'ai_duplicate_report_id' => $aiResult['ai_duplicate_report_id'],
+            'ai_agency_recommendation' => $aiResult['ai_agency_recommendation'],
+            'ai_priority_score' => $aiResult['ai_priority_score'],
+            'ai_priority_reason' => $aiResult['ai_priority_reason'],
         ]);
 
         $report->statusHistory()->create([
@@ -105,8 +112,23 @@ class ReportController extends Controller
 
     public function show(Report $report): View
     {
-        $report->load(['category', 'statusHistory']);
+        $report->load(['category', 'statusHistory', 'discussions.user']);
 
         return view('reports.show', compact('report'));
     }
+
+    public function storeDiscussion(Request $request, Report $report): RedirectResponse
+    {
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'min:3', 'max:2000'],
+        ]);
+
+        $report->discussions()->create([
+            'user_id' => $request->user()->id,
+            'body' => $validated['body'],
+        ]);
+
+        return back()->with('status', 'Tanggapan diskusi berhasil dipublikasikan.');
+    }
+
 }

@@ -67,6 +67,13 @@ class AdminDashboardController extends Controller
                 ->oldest()
                 ->limit(8)
                 ->get(),
+            'priorityReports' => Report::query()
+                ->with('category')
+                ->whereIn('status', ['pending', 'dispatched', 'coordinating', 'in_progress'])
+                ->orderByDesc('ai_priority_score')
+                ->latest()
+                ->limit(8)
+                ->get(), 
             'recentReports' => Report::query()
                 ->with(['category', 'user'])
                 ->where('status', 'pending')

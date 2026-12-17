@@ -55,6 +55,10 @@ class Report extends Model
         'critical' => 'Kritis',
     ];
 
+    public function discussions(): HasMany {
+        return $this->hasMany(ReportDiscussion::class)->latest();
+    }
+
     protected function casts(): array
     {
         return [
